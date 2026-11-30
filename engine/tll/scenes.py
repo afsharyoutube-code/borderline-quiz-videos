@@ -223,7 +223,7 @@ def scotland(p, cx, cy, s):
     p.text('Flannan Isles', cx - s * 0.36, cy - s * 0.36, 40 * s / 600, ORANGE); p.text('Lewis', cx - s * 0.06, cy - s * 0.42, 34 * s / 600, DARK)
     p.text('SCOTLAND', cx + s * 0.16, cy + s * 0.05, 40 * s / 600, DARK)
 
-def compose(key, text, W, H, seed):
+def compose08(key, text, W, H, seed):
     kind, _, arg = key.partition(':')
     NEW = {'lh', 'hebmap', 'keepers', 'moore', 'hesperus', 'steps', 'door', 'stopclock', 'beds', 'lamp', 'oilskins', 'flag', 'storm', 'landing', 'wave', 'report', 'poem', 'fakelog', 'muirhead', 'cal', 'theory', 'calm', 'flare', 'slate', 'people'}
     if kind not in NEW and not (kind == 'char' and arg.split('|')[-1] in ('lh', 'wave', 'coat', 'storm', 'stop', 'fake')):
@@ -315,4 +315,212 @@ def compose(key, text, W, H, seed):
         t = {'monster': ('Sea serpent?', lambda: tentacles(p, Px, Py, Ps)), 'spies': ('Foreign spies?', lambda: bubble(p, Px, Py, Ps, 'spies?')),
              'pirates': ('Ghost pirates?', lambda: pirateflag(p, Px, Py, Ps)), 'fight': ('A fight?', lambda: burst(p, Px, Py, Ps * 0.7))}[arg]
         t[1](); character(p, Cx, Cy, Cs, 'scared' if arg != 'fight' else 'sad'); head(t[0], ORANGE, 76)
+    return img
+
+# ---- L09 additions: D.B. Cooper kit ----
+SKY = (62, 64, 70)
+def jet(p, cx, cy, s, stairs=False, gear=False, tilt=0):
+    # side view Boeing 727: three tail engines, T-tail, aft airstair
+    T = lambda x, y: (cx + x * s + 0 * tilt, cy + y * s - x * s * tilt)
+    body = [T(-0.5, -0.03), T(0.38, -0.05), T(0.48, -0.02), T(0.5, 0.01), T(0.44, 0.04), T(-0.45, 0.05), T(-0.52, 0.02)]
+    p.poly([T(-0.5, -0.02), T(-0.38, -0.3), T(-0.3, -0.3), T(-0.32, -0.03)], fill=(170, 166, 160), w=4)
+    p.poly([T(-0.44, -0.3), T(-0.26, -0.3), T(-0.27, -0.27), T(-0.45, -0.27)], fill=(150, 146, 140), w=3)
+    p.poly(body, fill=(228, 226, 220), w=5)
+    p.poly([T(-0.42, -0.07), T(-0.28, -0.08), T(-0.28, -0.01), T(-0.42, 0.0)], fill=(150, 146, 140), w=3)
+    p.line([T(-0.25, 0.0), T(0.42, -0.01)], 3, ORANGE, passes=1)
+    for i in range(14): p.ellipse(*T(-0.2 + i * 0.045, -0.015), s * 0.008, s * 0.01, fill=DARK, w=1)
+    p.poly([T(0.05, 0.03), T(-0.15, 0.13), T(-0.08, 0.13), T(0.15, 0.03)], fill=(185, 180, 172), w=4)
+    if gear:
+        for x in (-0.05, 0.38): p.line([T(x, 0.04), T(x, 0.1)], 4); p.ellipse(*T(x, 0.11), s * 0.018, s * 0.018, fill=INK, w=2)
+    if stairs:
+        p.poly([T(-0.47, 0.05), T(-0.4, 0.05), T(-0.52, 0.2), T(-0.58, 0.19)], fill=(120, 116, 110), w=4)
+        for k in range(4): p.line([T(-0.47 - k * 0.025, 0.08 + k * 0.035), T(-0.42 - k * 0.025, 0.08 + k * 0.035)], 2, ORANGE, passes=1)
+def chute(p, cx, cy, s, col=ORANGE, man=True):
+    pts = [(cx + s * 0.35 * math.cos(math.radians(a)), cy - s * 0.25 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+    p.poly(pts, fill=col, w=5)
+    for x in (-0.35, -0.17, 0, 0.17, 0.35): p.line([(cx + x * s, cy), (cx, cy + s * 0.4)], 2, DARK, passes=1)
+    if man: person(p, cx, cy + s * 0.48, s * 0.18, WHITE, INK)
+def bill(p, cx, cy, s, ang=0):
+    w, h = s * 0.42, s * 0.18
+    p.poly([(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2, cy + h / 2), (cx - w / 2, cy + h / 2)], fill=(196, 200, 186), w=3)
+    p.ellipse(cx, cy, h * 0.32, h * 0.36, fill=(170, 174, 160), w=2); p.text('20', cx - w * 0.36, cy - h * 0.25, 30 * s / 600, DARK); p.text('20', cx + w * 0.36, cy + h * 0.25, 30 * s / 600, DARK)
+def stack(p, cx, cy, s, n=3):
+    for i in range(n): bill(p, cx + (i - n / 2) * s * 0.03, cy - i * s * 0.06, s)
+    p.line([(cx - s * 0.05, cy - s * 0.16), (cx - s * 0.05, cy + s * 0.1)], 6, ORANGE, passes=1)
+def moneybag(p, cx, cy, s):
+    p.poly([(cx - s * 0.25, cy + s * 0.3), (cx - s * 0.3, cy), (cx - s * 0.12, cy - s * 0.2), (cx + s * 0.12, cy - s * 0.2), (cx + s * 0.3, cy), (cx + s * 0.25, cy + s * 0.3)], fill=(200, 192, 176), w=5, hatch=18)
+    p.line([(cx - s * 0.12, cy - s * 0.2), (cx + s * 0.12, cy - s * 0.2)], 7, ORANGE); p.text('$', cx, cy + s * 0.08, 150 * s / 600, ORANGE)
+def suitman(p, cx, cy, s, glasses=True):
+    p.poly([(cx - s * 0.3, cy + s * 0.5), (cx - s * 0.26, cy + s * 0.12), (cx + s * 0.26, cy + s * 0.12), (cx + s * 0.3, cy + s * 0.5)], fill=(60, 60, 62), w=5)
+    p.poly([(cx - s * 0.07, cy + s * 0.12), (cx + s * 0.07, cy + s * 0.12), (cx, cy + s * 0.3)], fill=WHITE, w=3)
+    p.poly([(cx - s * 0.02, cy + s * 0.14), (cx + s * 0.02, cy + s * 0.14), (cx + s * 0.025, cy + s * 0.32), (cx - s * 0.025, cy + s * 0.32)], fill=INK, w=2)
+    p.ellipse(cx, cy - s * 0.08, s * 0.16, s * 0.2, fill=(222, 218, 210), w=5)
+    p.poly([(cx - s * 0.16, cy - s * 0.14), (cx - s * 0.12, cy - s * 0.27), (cx + s * 0.12, cy - s * 0.28), (cx + s * 0.17, cy - s * 0.15)], fill=(70, 68, 66), w=3)
+    if glasses:
+        for dx in (-0.07, 0.07): p.ellipse(cx + dx * s, cy - s * 0.08, s * 0.055, s * 0.035, fill=INK, w=2)
+        p.line([(cx - s * 0.015, cy - s * 0.08), (cx + s * 0.015, cy - s * 0.08)], 2)
+    p.line([(cx - s * 0.05, cy + s * 0.03), (cx + s * 0.05, cy + s * 0.03)], 3)
+def card_(p, cx, cy, w, h, fill=WHITE):
+    p.poly([(cx - w / 2, cy - h / 2), (cx + w / 2, cy - h / 2), (cx + w / 2, cy + h / 2), (cx - w / 2, cy + h / 2)], fill=fill, w=5)
+def briefcase(p, cx, cy, s, open_=False):
+    card_(p, cx, cy, s * 0.7, s * 0.42, (90, 70, 60)); p.line([(cx - s * 0.08, cy - s * 0.21), (cx - s * 0.08, cy - s * 0.28), (cx + s * 0.08, cy - s * 0.28), (cx + s * 0.08, cy - s * 0.21)], 6)
+    if open_:
+        for i in range(4):
+            x = cx - s * 0.22 + i * s * 0.1; p.poly([(x - s * 0.03, cy - s * 0.12), (x + s * 0.03, cy - s * 0.12), (x + s * 0.03, cy + s * 0.12), (x - s * 0.03, cy + s * 0.12)], fill=(200, 60, 40), w=3)
+        card_(p, cx + s * 0.22, cy, s * 0.12, s * 0.16, (80, 80, 82))
+        p.line([(cx - s * 0.22, cy - s * 0.12), (cx, cy - s * 0.18), (cx + s * 0.22, cy - s * 0.08)], 3, ORANGE, passes=1)
+        p.line([(cx - s * 0.12, cy + s * 0.12), (cx + s * 0.1, cy + s * 0.16), (cx + s * 0.22, cy + s * 0.08)], 3, INK, passes=1)
+def trees(p, x0, x1, y, s, n=12):
+    for i in range(n):
+        x = x0 + (x1 - x0) * (i + 0.5) / n + p.j(8); h = s * p.r.uniform(0.18, 0.3)
+        p.poly([(x - h * 0.3, y), (x, y - h), (x + h * 0.3, y)], fill=(80, 84, 80), w=3)
+def nwmap(p, cx, cy, s, mode):
+    p.poly([(cx - s * 0.45, cy - s * 0.4), (cx + s * 0.45, cy - s * 0.4), (cx + s * 0.45, cy + s * 0.4), (cx - s * 0.45, cy + s * 0.4)], fill=(222, 216, 204), w=5)
+    p.poly([(cx - s * 0.45, cy - s * 0.4), (cx - s * 0.32, cy - s * 0.4), (cx - s * 0.36, cy + s * 0.1), (cx - s * 0.3, cy + s * 0.4), (cx - s * 0.45, cy + s * 0.4)], fill=(150, 158, 164), w=3, hatch=10)
+    p.line([(cx - s * 0.33, cy + s * 0.08), (cx - s * 0.15, cy + s * 0.1), (cx - s * 0.05, cy + s * 0.14), (cx + s * 0.1, cy + s * 0.12), (cx + s * 0.4, cy + s * 0.15)], 7, (120, 140, 150))
+    p.text('Columbia River', cx + s * 0.22, cy + s * 0.2, 30 * s / 600, DARK)
+    pts = {'Seattle': (-0.12, -0.3), 'Portland': (-0.06, 0.18), 'Reno': (0.3, 0.38)}
+    for n, (x, y) in pts.items():
+        p.ellipse(cx + x * s, cy + y * s, s * 0.015, s * 0.015, fill=INK, w=2); p.text(n, cx + x * s + s * 0.1, cy + y * s - s * 0.03, 34 * s / 600, INK)
+    p.text('WASHINGTON', cx + s * 0.2, cy - s * 0.12, 34 * s / 600, GRAY); p.text('OREGON', cx + s * 0.2, cy + s * 0.3, 34 * s / 600, GRAY)
+    if mode in ('route', 'zone'):
+        p.line([(cx - s * 0.12, cy - s * 0.3), (cx - s * 0.1, cy - s * 0.1), (cx - s * 0.04, cy + s * 0.05), (cx + s * 0.1, cy + s * 0.3), (cx + s * 0.3, cy + s * 0.38)], 4, ORANGE)
+    if mode == 'zone':
+        p.ellipse(cx - s * 0.03, cy + s * 0.02, s * 0.08, s * 0.06, None, 6, ORANGE); p.text('jump zone?', cx - s * 0.2, cy - s * 0.03, 40 * s / 600, ORANGE)
+    if mode == 'river':
+        p.ellipse(cx - s * 0.03, cy + s * 0.02, s * 0.07, s * 0.05, None, 4, GRAY); p.text('jump zone', cx - s * 0.03, cy - s * 0.06, 30 * s / 600, DARK)
+        p.text('X', cx - s * 0.17, cy + s * 0.1, 70 * s / 600, ORANGE); p.text('Tena Bar', cx - s * 0.2, cy + s * 0.2, 38 * s / 600, ORANGE)
+def tiepin(p, cx, cy, s):
+    p.poly([(cx - s * 0.06, cy - s * 0.35), (cx + s * 0.06, cy - s * 0.35), (cx + s * 0.04, cy - s * 0.28), (cx - s * 0.04, cy - s * 0.28)], fill=INK, w=3)
+    p.poly([(cx - s * 0.04, cy - s * 0.28), (cx + s * 0.04, cy - s * 0.28), (cx + s * 0.09, cy + s * 0.3), (cx, cy + s * 0.4), (cx - s * 0.09, cy + s * 0.3)], fill=(40, 40, 42), w=4)
+    p.line([(cx - s * 0.12, cy - s * 0.05), (cx + s * 0.12, cy - s * 0.05)], 6, ORANGE)
+def folder(p, cx, cy, s, txt, stamp=None):
+    p.poly([(cx - s * 0.36, cy - s * 0.25), (cx - s * 0.1, cy - s * 0.25), (cx - s * 0.05, cy - s * 0.3), (cx + s * 0.36, cy - s * 0.3), (cx + s * 0.36, cy + s * 0.28), (cx - s * 0.36, cy + s * 0.28)], fill=(196, 178, 140), w=5)
+    p.text(txt, cx, cy - s * 0.05, 56 * s / 600, INK, maxw=s * 0.65 / p.u)
+    if stamp: p.ellipse(cx + s * 0.1, cy + s * 0.15, s * 0.2, s * 0.07, None, 6, ORANGE); p.text(stamp, cx + s * 0.1, cy + s * 0.15, 48 * s / 600, ORANGE)
+def newspaper(p, cx, cy, s, head):
+    card_(p, cx, cy, s * 0.7, s * 0.85)
+    p.text(head, cx, cy - s * 0.28, 60 * s / 600, INK, maxw=s * 0.62 / p.u)
+    for i in range(7): p.line([(cx - s * 0.3, cy - s * 0.08 + i * s * 0.07), (cx + s * (0.3 if i % 3 else 0.05), cy - s * 0.08 + i * s * 0.07)], 2, GRAY, passes=1)
+def detector(p, cx, cy, s):
+    p.poly([(cx - s * 0.3, cy + s * 0.4), (cx - s * 0.3, cy - s * 0.4), (cx + s * 0.3, cy - s * 0.4), (cx + s * 0.3, cy + s * 0.4), (cx + s * 0.2, cy + s * 0.4), (cx + s * 0.2, cy - s * 0.3), (cx - s * 0.2, cy - s * 0.3), (cx - s * 0.2, cy + s * 0.4)], fill=(180, 176, 170), w=5)
+    p.ellipse(cx, cy - s * 0.35, s * 0.03, s * 0.03, fill=ORANGE, w=2)
+
+def compose(key, text, W, H, seed):
+    kind, _, arg = key.partition(':')
+    NEW = {'plane', 'airport', 'sketch', 'seat', 'att', 'case', 'note', 'money', 'chute', 'wamap', 'light', 'rain', 'tie', 'search', 'news', 'suspects', 'copycat', 'river', 'fbi', 'metal', 'vane'}
+    pr0 = arg.split('|')[-1] if kind == 'char' else ''
+    if not (kind in NEW or (kind == 'cal' and arg == '1971') or (kind == 'people' and arg == '36') or (kind == 'char' and pr0 in ('money', 'plane', 'note', 'chute', 'news'))):
+        return compose08(key, text, W, H, seed)
+    img = paper(W, H); u = min(W, H) / 1080
+    p = Pen(img, seed, u); lay = L(W, H); v = lay['v']
+    Px, Py, Ps = lay['P']; Cx, Cy, Cs = lay['C']; Mx, My, Ms = lay['M']; Tx, Ty = lay['T']
+    def head(t, col=INK, sz=64): p.text(t, Tx, Ty + (40 * u if v else 0), sz, col, maxw=(W / u) * 0.9)
+    def night(): p.d.rectangle([0, 0, W, H], fill=SKY); rain(p, W, H, 90)
+    if kind == 'char':
+        emo, _, pr = arg.partition('|')
+        if pr == 'money': moneybag(p, Px, Py, Ps * 0.9)
+        elif pr == 'plane': jet(p, Px, Py, Ps * 1.1)
+        elif pr == 'note': card_(p, Px, Py, Ps * 0.6, Ps * 0.4); p.text('I have a bomb', Px, Py, 50 * Ps / 600 / u * u, INK)
+        elif pr == 'chute': chute(p, Px, Py - Ps * 0.1, Ps * 0.9)
+        elif pr == 'news': newspaper(p, Px, Py, Ps * (0.7 if v else 0.95), '"D.B. COOPER"')
+        character(p, Cx, Cy, Cs, emo)
+    elif kind == 'plane':
+        if arg in ('stairs', 'night', 'bump'):
+            night(); trees(p, 0, W, H, H * (0.9 if not v else 0.5), 16)
+            jet(p, Mx, My - Ms * 0.05, Ms * (1.05 if not v else 1.0), stairs=arg != 'night', gear=True)
+            if arg == 'stairs': chute(p, Mx - Ms * 0.62, My + Ms * 0.35, Ms * 0.28, ORANGE)
+            p.text({'stairs': '24 November 1971', 'night': '7:40 p.m. · into the rain', 'bump': '8:13 p.m. · the bump'}[arg], Tx, Ty + (40 * u if v else 0), 62, ORANGE)
+        elif arg == 'tarmac':
+            p.d.rectangle([0, H * 0.66, W, H], fill=(120, 118, 116)); jet(p, Mx, My + 40 * u, Ms * 1.05, gear=True)
+            head('Northwest Orient · Flight 305')
+        elif arg == 'circle':
+            p.d.rectangle([0, 0, W, H * 0.6], fill=(170, 172, 176)); city(p, Mx, H * 0.85, Ms * 0.8)
+            jet(p, Mx + Ms * 0.1, My - Ms * 0.15, Ms * 0.6, gear=False)
+            p.arc(Mx, My - Ms * 0.15, Ms * 0.5, Ms * 0.2, 200, 340, 4, ORANGE); head('Circling Seattle for 2 hours', sz=60)
+        elif arg == 'back':
+            jet(p, Mx + Ms * 0.15, My, Ms * 1.4, stairs=True); p.text('the back stairs', Mx - Ms * 0.45, My + Ms * 0.38, 56, ORANGE); head('Boeing 727: a door in the tail')
+        elif arg == 'reno':
+            p.d.rectangle([0, 0, W, H * 0.6], fill=SKY); p.d.rectangle([0, H * 0.66, W, H], fill=(110, 108, 106))
+            jet(p, Mx, My + 40 * u, Ms * 1.05, stairs=True, gear=True); head('Reno, 10:15 p.m. · cabin empty', WHITE, 60)
+    elif kind == 'airport':
+        p.d.rectangle([0, H * 0.7, W, H], fill=(150, 148, 144))
+        card_(p, Mx, My + Ms * 0.15, Ms * 1.1, Ms * 0.35, (205, 200, 192)); p.text('NORTHWEST ORIENT', Mx, My + Ms * 0.06, 52, INK)
+        p.text('Portland → Seattle', Mx, My + Ms * 0.2, 46, ORANGE); suitman(p, Mx - Ms * 0.35, My - Ms * 0.12, Ms * 0.45); head('Portland, Oregon · 24 Nov 1971')
+    elif kind == 'sketch':
+        card_(p, Px, Py, Ps * 0.8, Ps * 0.95); suitman(p, Px, Py - Ps * 0.05, Ps * 0.85); p.text('FBI sketch (drawn by us)', Px, Py + Ps * 0.42, 34, DARK)
+        character(p, Cx, Cy, Cs, 'curious'); head('Mid-40s · dark suit · briefcase', sz=56)
+    elif kind == 'seat':
+        for r in range(3):
+            for c in range(3):
+                x = Mx + (c - 1) * Ms * 0.28; y = My + (r - 1) * Ms * 0.25
+                card_(p, x, y, Ms * 0.2, Ms * 0.18, (150, 146, 140) if (r, c) != (2, 2) else ORANGE)
+        suitman(p, Mx + Ms * 0.28, My + Ms * 0.12, Ms * 0.28); head('A seat near the back')
+    elif kind == 'att':
+        person(p, Px, Py, Ps * 0.9, WHITE, (110, 120, 140))
+        if arg == 'note':
+            card_(p, Px + Ps * 0.3, Py - Ps * 0.1, Ps * 0.24, Ps * 0.16); p.text('Florence Schaffner', Px, Py + Ps * 0.48, 44); p.text('flight attendant', Px, Py + Ps * 0.56, 32, DARK)
+            character(p, Cx, Cy, Cs, 'curious')
+        else:
+            p.text('Tina Mucklow', Px, Py + Ps * 0.48, 44); p.text('stayed on board', Px, Py + Ps * 0.56, 32, DARK); character(p, Cx, Cy, Cs, 'think')
+    elif kind == 'case':
+        briefcase(p, Px, Py, Ps * 1.1, True); character(p, Cx, Cy, Cs, 'scared'); p.text('red sticks · wires · battery', Px, Py + Ps * 0.36, 44, ORANGE)
+    elif kind == 'note':
+        card_(p, Mx, My + 20 * u, Ms * 0.9, Ms * 0.6)
+        for i, t in enumerate(['$200,000 cash', '4 parachutes', 'fuel truck in Seattle']):
+            p.text(t, Mx, My - Ms * 0.12 + i * Ms * 0.15, 60, INK if i else ORANGE)
+        head('The demands')
+    elif kind == 'money':
+        if arg == '20s':
+            for i in range(5): stack(p, Mx + (i - 2) * Ms * 0.22, My + (i % 2) * Ms * 0.12, Ms * 0.6)
+            head('10,000 × $20 bills', ORANGE, 76)
+        elif arg == 'film':
+            for i in range(4):
+                x = Mx + (i - 1.5) * Ms * 0.27; card_(p, x, My, Ms * 0.24, Ms * 0.3, (60, 60, 62)); bill(p, x, My, Ms * 0.5)
+                p.text(f'L{6420 + i * 37}…', x, My + Ms * 0.2, 30, DARK)
+            head('Every serial number photographed')
+        elif arg == 'bag':
+            moneybag(p, Px, Py, Ps); chute(p, Px + Ps * 0.45, Py - Ps * 0.2, Ps * 0.4, (160, 156, 150), False); character(p, Cx, Cy, Cs, 'shock'); p.text('about 21 lb of cash', Px, Py + Ps * 0.42, 46, ORANGE)
+        elif arg == 'found':
+            p.d.rectangle([0, H * 0.55, W, H], fill=(214, 200, 170)); stack(p, Mx - Ms * 0.25, My + Ms * 0.25, Ms * 0.55); stack(p, Mx + Ms * 0.2, My + Ms * 0.3, Ms * 0.5)
+            head('$5,800 in rotting $20s', ORANGE, 72)
+    elif kind == 'chute':
+        for i in range(4): chute(p, Mx + (i - 1.5) * Ms * 0.3, My, Ms * 0.32, ORANGE if i < 2 else (170, 166, 160), False)
+        head('4 parachutes' if text and 'four' in text else 'Still searching', sz=72)
+    elif kind == 'wamap':
+        nwmap(p, Mx, My + 40 * u, Ms * (1.0 if not v else 0.95), arg); head({'route': 'Fly to Mexico City, refuel in Reno', 'zone': 'Somewhere in southwest Washington', 'river': 'Why is the money HERE?'}[arg], sz=60)
+    elif kind == 'light':
+        card_(p, Px, Py, Ps * 0.8, Ps * 0.5, (60, 60, 62)); p.ellipse(Px, Py - Ps * 0.05, Ps * 0.09, Ps * 0.09, fill=ORANGE, w=4); p.text('AFT STAIR', Px, Py + Ps * 0.14, 44, WHITE)
+        character(p, Cx, Cy, Cs, 'scared')
+    elif kind == 'rain':
+        night(); trees(p, 0, W, H, H * 0.6, 14); chute(p, Mx, My - Ms * 0.1, Ms * 0.45, ORANGE); p.text('night · freezing rain · forest', Tx, Ty + (40 * u if v else 0), 60, WHITE)
+    elif kind == 'tie':
+        tiepin(p, Px, Py, Ps); character(p, Cx, Cy, Cs, 'think'); p.text('clip-on tie left behind', Px, Py + Ps * 0.5, 44, ORANGE)
+    elif kind == 'search':
+        trees(p, 0, W, H * 0.8, H * 0.8, 14)
+        for i in range(7): person(p, W * (0.12 + i * 0.12), H * 0.82, Ms * 0.18, WHITE, (90, 100, 90))
+        head('Weeks of searching the woods')
+    elif kind == 'news':
+        k = 0.7 if v else 1.0; newspaper(p, Px, Py, Ps * k, '"D.B. COOPER"'); character(p, Cx, Cy, Cs, 'curious'); p.text('a reporter\'s mix-up', Px, Py + Ps * k * 0.5, 44, ORANGE)
+    elif kind == 'suspects':
+        for i in range(5):
+            x = Mx + (i - 2) * Ms * 0.22; person(p, x, My, Ms * 0.4, LIGHT, GRAY); p.text('?', x, My - Ms * 0.22, 60, ORANGE)
+        head('Hundreds of suspects')
+    elif kind == 'copycat':
+        for i in range(3): chute(p, Mx + (i - 1) * Ms * 0.35, My, Ms * 0.32, ORANGE if i == 1 else (170, 166, 160))
+        head('1972: the copy-cats', ORANGE, 72)
+    elif kind == 'river':
+        p.d.rectangle([0, H * 0.45, W, H * 0.62], fill=(150, 158, 164)); p.d.rectangle([0, H * 0.62, W, H], fill=(214, 200, 170))
+        person(p, Mx - Ms * 0.1, My + Ms * 0.3, Ms * 0.25, WHITE, ORANGE); p.line([(Mx - Ms * 0.05, My + Ms * 0.3), (Mx + Ms * 0.15, My + Ms * 0.45)], 5)
+        head('Tena Bar, Columbia River · February 1980', sz=56)
+    elif kind == 'fbi':
+        folder(p, Px, Py, Ps, 'NORJAK · Case file', 'CLOSED 2016' if arg == '2016' else None); character(p, Cx, Cy, Cs, 'think')
+    elif kind == 'metal':
+        detector(p, Px, Py, Ps); character(p, Cx, Cy, Cs, 'curious', 'point'); head('1973: every passenger screened', sz=60)
+    elif kind == 'vane':
+        jet(p, Mx, My, Ms * 1.2, stairs=False); p.ellipse(Mx - Ms * 0.54, My + Ms * 0.04, Ms * 0.06, Ms * 0.06, None, 6, ORANGE); head('the "Cooper vane"', ORANGE, 72)
+    elif kind == 'cal':
+        card_(p, Mx, My + 20 * u, Ms * 0.6, Ms * 0.55); p.text('NOVEMBER 1971', Mx, My - Ms * 0.12, 48, ORANGE); p.text('24', Mx, My + Ms * 0.08, 160, INK); head('The day before Thanksgiving')
+    elif kind == 'people':
+        people(p, Mx, My + 40 * u, Ms * 0.9, 10); jet(p, W * 0.82, H * 0.3, Ms * 0.4); head('36 passengers walk free', sz=68)
     return img
